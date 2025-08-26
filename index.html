@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Farsi Vocabulary Challenge - Chapter 23_Lesson 1</title>
+<style>
+  body {
+    font-family: "Times New Roman", serif;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+  h1, h2, #vocab-word, #context-section {
+    text-align: center;
+  }
+  h1 {
+    font-weight: bold;
+    font-size: 2.2rem;
+    margin-bottom: 0;
+  }
+  h2 {
+    font-weight: normal;
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  #vocab-word {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  #answers {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .answer-box {
+    color: white;
+    font-family: "Times New Roman", serif;
+    font-size: 1.3rem;
+    padding: 15px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .color-blue {
+    background-color: #2196f3;
+  }
+  .color-orange {
+    background-color: #ff9800;
+  }
+  .color-purple {
+    background-color: #9c27b0;
+  }
+  .answer-box .feedback {
+    margin-left: 15px;
+    font-size: 1.5rem;
+  }
+  #context-section {
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  #reveal-btn {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 7px 15px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  #farsi-context {
+    /* FIX: start blurred so Reveal Context can un-blur it */
+    filter: blur(6px);
+    font-size: 1.1rem;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    user-select: none;
+    min-height: 55px;
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  #farsi-context.context-clear {
+    filter: none;
+    user-select: text;
+  }
+  #english-context {
+    margin-top: 10px;
+    font-style: italic;
+    color: #555;
+    min-height: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  audio {
+    width: 100%;
+    margin-top: 10px;
+    outline: none;
+  }
+  #navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  button {
+    font-family: "Times New Roman", serif;
+    font-size: 1rem;
+    padding: 10px 18px;
+    cursor: pointer;
+    background-color: #2196f3;
+    border: none;
+    border-radius: 6px;
+    color: white;
+  }
+  button:disabled {
+    background-color: #90caf9;
+    cursor: not-allowed;
+  }
+  #progress-text {
+    font-size: 1rem;
+  }
+  @media (max-width: 480px) {
+    body {
+      margin: 10px;
+    }
+    .answer-box {
+      font-size: 1rem;
+      padding: 12px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Farsi Vocabulary Challenge</h1>
+<h2>Chapter 23_Lesson 1</h2>
+
+<div id="vocab-word">Loading...</div>
+
+<div id="answers"></div>
+
+<div id="context-section">
+  <button id="reveal-btn">Reveal Context</button>
+  <div id="farsi-context">...</div>
+  <div id="english-context"></div>
+  <audio id="audio-player" controls preload="none">
+    <source src="" type="audio/wav" />
+    Your browser does not support the audio element.
+  </audio>
+</div>
+
+<div id="navigation">
+  <button id="back-btn">Back</button>
+  <div id="progress-text"></div>
+  <button id="next-btn">Next</button>
+</div>
+
+<script>
+  const totalWords = 32;
+  let currentIndex = 0;
+
+  const vocabData = [
+  {
+    word: "اُولَویَّت",
+    correct: "priority",
+    distractors: ["importance", "main concern"],
+    farsiContext: "در این پروژه، رعایتِ اصولِ ایمنی برای شرکت ما بالاترین اُولَویَّت محسوب می‌شود، حتی اگر باعث تأخیر در زمان به پایان رسیدن پروژه شود",
+    englishContext: "In this project, adhering to safety principles is our company’s highest priority, even if it causes delays in completing the project",
+    audio: "01.wav"
+  },
+  {
+    word: "بِه دُنبال داشتَن",
+    correct: "to be followed by",
+    distractors: ["to result in", "to lead to"],
+    farsiContext: "تصویبِ قانونِ جدید مهاجرتی ، اخراج بسیاری از مهاجران غیر قانونی در آمریکا را بِه دُنبال خواهد داشت",
+    englishContext: "The approval of the new immigration law will be followed by the deportation of many undocumented immigrants in the U.S",
+    audio: "02.wav"
+  },
+  {
+    word: "پاسخ‌نامه",
+    correct: "answer sheet",
+    distractors: ["questionnaire", "application form"],
+    farsiContext: "اکثر آزمون‌ها امروزه به‌ صورت الکترونیکی برگزار می‌شوند و دانشجویان باید پس از پایان آزمون، پاسخ‌های خود را از طریق سامانه آنلاین ارسال کنند",
+    englishContext: "Nowadays, most exams are conducted electronically, and students must submit their answers through the online system after finishing the test",
+    audio: "03.wav"
+  },
+  {
+    word: "پایِه",
+    correct: "grade, class",
+    distractors: ["on the basis of", "basically"],
+    farsiContext: "ریاضیات پایه، زیربنای اصلی بسیاری از رشته های مهندسی و فناوری در دانشگاه ها محسوب می‌شود",
+    englishContext: "Basic mathematics is considered the main foundation of many engineering and technology fields at universities",
+    audio: "04.wav"
+  },
+  {
+    word: "پَذیرُفتَن",
+    correct: "to accept, to admit",
+    distractors: ["guest room", "acceptable"],
+    farsiContext: "او پیشنهادِ شغل جدید در خارج از کشور را پَذیرفت، با اینکه می‌دانست دوری از خانواده سخت خواهد بود",
+    englishContext: "He accepted the job offer abroad, even though he knew being away from his family would be difficult",
+    audio: "05.wav"
+  },
+  {
+    word: "پَرداختَن (به چیزی)",
+    correct: "to address, to deal with",
+    distractors: ["to pay", "pay for something"],
+    farsiContext: "در این جلسه استاد دانشگاه تصمیم گرفت ابتدا به درس های مقدماتی در زمینه اقتصاد بِپَردازد و سپس وارد موضوعات تخصصی‌تر شود",
+    englishContext: "In this session, the university professor decided first to address the introductory economics lessons and then move on to more specialized topics",
+    audio: "06.wav"
+  },
+  {
+    word: "تَجرُبی",
+    correct: "experimental, empirical (science)",
+    distractors: ["experienced", "work experience"],
+    farsiContext: "پیشرفت در علم پزشکی تنها با تکیه کردن به دانش تئوری ممکن نیست، بلکه به بررسی‌های عملی و تجربه‌های آزمایشگاهی نیز وابسته است",
+    englishContext: "Progress in medical science is not possible by relying solely on theoretical knowledge; it also depends on practical studies and laboratory experience",
+    audio: "07.wav"
+  },
+  {
+    word: "تَصویر / تَصاویر",
+    correct: "picture(s), photo(s)",
+    distractors: ["painting", "to depict"],
+    farsiContext: "نمایشگاه شامل تَصاویر تاریخی نادری بود که تاکنون برای عموم مردم  به نمایش گذاشته نشده بودند",
+    englishContext: "The exhibition included rare pictures of historical events that had never been displayed to the public before",
+    audio: "08.wav"
+  },
+  {
+    word: "تیزهوش",
+    correct: "gifted, talented",
+    distractors: ["smart board", "conscious"],
+    farsiContext: "یکی از دانش‌آموزِان تیزهوش مدرسه توانسته یکی از مسایل  پیچیده‌ی ریاضی را در چند دقیقه حل کند",
+    englishContext: "One of the gifted students at the school managed to solve a complex math problem in just a few minutes",
+    audio: "09.wav"
+  },
+  {
+    word: "ثُبات",
+    correct: "stability, steadiness",
+    distractors: ["immunity", "safety"],
+    farsiContext: "برای جذب سرمایه‌گذاران خارجی، وجود ثُبات سیاسی و اقتصادی در کشور ضروری است",
+    englishContext: "To attract foreign investors, create jobs, and generate income, political and economic stability in the country is essential",
+    audio: "10.wav"
+  },
+  {
+    word: "جِلد",
+    correct: "cover of a book, volume (book)",
+    distractors: ["book shelf", "leather"],
+    farsiContext: "او در کتابخانه ی شخصی خانه اش  نسخه‌ای از هر جِلد مجموعه‌ی کتاب های «هری پاتر» را دارد و هر جلد شامل داستان‌های جذاب و هیجان‌انگیز است",
+    englishContext: "In his personal library at home, he has every volume of the “Harry Potter” series, and each volume contains exciting and thrilling stories",
+    audio: "11.wav"
+  },
+  {
+    word: "جَنجال",
+    correct: "controversy",
+    distractors: ["electronic war", "discussion"],
+    farsiContext: "انتشارِ خبر استعفای ناگهانی وزیرامور خارجه ایران بعد از امضای توافق برجام، جَنجال زیادی در رسانه‌ها ایجاد کرد",
+    englishContext: "The sudden resignation of Iran’s foreign minister after signing the JCPOA caused a major controversy in the media",
+    audio: "12.wav"
+  },
+  {
+    word: "چاپ کَردَن",
+    correct: "to print",
+    distractors: ["to copy", "to make tea"],
+    farsiContext: "این روزها بسیاری از نویسندگان ترجیح می‌دهند مقالات علمی خود را ابتدا به ‌صورت دیجیتال منتشر کنند و سپس کتاب‌ها را در چاپخانه‌ها چاپ کنند",
+    englishContext: "Nowadays, many authors prefer to publish their scientific articles digitally first and then print their books in printing houses",
+    audio: "13.wav"
+  },
+  {
+    word: "چاپخانِه",
+    correct: "publishing house",
+    distractors: ["tea house", "library"],
+    farsiContext: "این چاپخانه بیش از صد سال قدمت دارد و هنوز با دستگاه‌های قدیمی کتاب ها را چاپ می کند",
+    englishContext: "This printing house is over a hundred years old and still prints books with old machinery",
+    audio: "14.wav"
+  },
+  {
+    word: "دِرَخشان",
+    correct: "bright, brilliant",
+    distractors: ["gold", "sunshine"],
+    farsiContext: "ستاره‌های آسمان در شب‌های کویر بسیار دِرَخشان هستند و علاقمندان برای تماشای ستارگان به مناطق کویری ایران می روند",
+    englishContext: "The stars in the desert sky are very bright, and enthusiasts travel to Iran’s desert regions to observe them",
+    audio: "15.wav"
+  },
+  {
+    word: "سَنجِش",
+    correct: "evaluation",
+    distractors: ["selection", "thermometer"],
+    farsiContext: "امتحان پایان‌ دوره آموزش زبان فارسی ابزاری برای سَنجِش توان زبانشناسی سربازان بعد از پایان این دوره می باشد",
+    englishContext: "The final exam of the Persian language course is a tool for evaluation of soldiers’ language skills after completing the course",
+    audio: "16.wav"
+  },
+  {
+    word: "شایِعه",
+    correct: "rumor",
+    distractors: ["currently", "commonly"],
+    farsiContext: "پس از انتشارِ  شایِعه توافق ایران و آمریکا بر سر توقف برنامه هسته ای ایران در فضای مجازی، مسئولان بلافاصله از طریق رسانه ها این خبر را تکذیب  کردند",
+    englishContext: "After the rumor about an agreement between Iran and the U.S. to halt Iran’s nuclear program spread online, officials immediately denied the news through the media",
+    audio: "17.wav"
+  },
+  {
+    word: "شَبانه روزی",
+    correct: "24/7",
+    distractors: ["nightly", "day shift"],
+    farsiContext: "بعد از وقوع زلزله، تمامی مراکز درمانی  در سراسر استان به مصدومین این حادثه خدمات شَبانه‌روزی ارائه می‌دهند",
+    englishContext: "After the earthquake, all medical centers across the province provide around-the-clock services to the victims",
+    audio: "18.wav"
+  },
+  {
+    word: "کادر",
+    correct: "cadre, staff",
+    distractors: ["team mate", "work"],
+    farsiContext: "این دانشگاه دارای کادر علمیِ بسیار باتجربه‌ای در رشته‌های مختلف دانشگاهی است و جزو معتبرترین دانشگاه های کشور به حساب می آید",
+    englishContext: "This university has a very experienced cadre of faculty in various academic fields and is considered one of the most reputable universities in the country",
+    audio: "19.wav"
+  },
+  {
+    word: "کاغَذ",
+    correct: "paper",
+    distractors: ["receipt", "document"],
+    farsiContext: "در عصر دیجیتال، هنوز بسیاری از افراد ترجیح می‌دهند یادداشت‌های خود را روی کاغَذ بنویسند",
+    englishContext: "Even in the digital age, many people still prefer to write their notes on paper",
+    audio: "20.wav"
+  },
+  {
+    word: "کِتابِ دَرسی",
+    correct: "textbook",
+    distractors: ["yearbook", "storybook"],
+    farsiContext: "وزارت آموزش و پرورش، امسال محتوای چندین کِتابِ دَرسی را به ‌روز کرده و اقدامات زیادی برای بهبود کیفیت کتاب ها انجام داده",
+    englishContext: "This year, the Ministry of Education updated the content of several textbooks and took numerous measures to improve the quality of the books",
+    audio: "21.wav"
+  },
+  {
+    word: "گوناگون",
+    correct: "various",
+    distractors: ["species", "cheeks"],
+    farsiContext: "دانشگاه های این کشور میزبانِ دانشجویانی از فرهنگ‌ها و ملیت‌های گوناگون هستند",
+    englishContext: "Universities in this country host students from various cultures and nationalities",
+    audio: "22.wav"
+  },
+  {
+    word: "لَوازِمُ التَّحریر",
+    correct: "stationery",
+    distractors: ["tools", "hardware"],
+    farsiContext: "قبل از شروع سال تحصیلی، فروشگاه‌ها پر از دانش‌آموزانی هستند  که برای خرید لَوازِمُ التَّحریر آمده اند",
+    englishContext: "Before the start of the school year, stores are full of students coming to buy stationery",
+    audio: "23.wav"
+  },
+  {
+    word: "لُو رَفتَن",
+    correct: "to be compromised, to be exposed",
+    distractors: ["jogging", "to go on a picnic"],
+    farsiContext: "اطلاعات محرمانه‌ی وزارت دفاع آمریکا به‌طور غیرمنتظره‌ای در رسانه‌ها لُو رفت",
+    englishContext: "Classified information from the U.S. Department of Defense unexpectedly leaked in the media",
+    audio: "24.wav"
+  },
+  {
+    word: "مدرسه فنی-حرفه‌ای",
+    correct: "technical-vocational school",
+    distractors: ["college", "community college"],
+    farsiContext: "دانش‌آموزان در مدرسه فنی حرفه‌ای مهارت‌هایی می‌آموزند که منجر به ورود مستقیم آنها به  بازار کار می شود",
+    englishContext: "Students at a technical-vocational school learn skills that directly lead to entering the job market",
+    audio: "25.wav"
+  },
+  {
+    word: "مُتِوَسِّطِه اَوَّل (دوره، مدرسه)",
+    correct: "middle school",
+    distractors: ["vocational school", "intermediate school"],
+    farsiContext: "دانش‌آموزان در مقطع مُتِوَسِّطِه اَوَّل با دروس پایه‌ای علوم و ریاضیات آشنا می‌شوند",
+    englishContext: "Students at the middle school level (first stage) become familiar with basic science and mathematics lessons",
+    audio: "26.wav"
+  },
+  {
+    word: "مُتِوَسِّطِه دُوُّم (دوره، مدرسه)",
+    correct: "high school",
+    distractors: ["elementary school", "average school"],
+    farsiContext: "بسیاری از دانش‌آموزان در دوره‌ی مُتِوَسِّطِه دُوُّم رشته‌ی تحصیلی آینده‌ی خودشان را انتخاب می‌کنند",
+    englishContext: "Many students in the middle school second stage choose their future academic field during this period",
+    audio: "27.wav"
+  },
+  {
+    word: "مَدرَکِ کاردانی",
+    correct: "AA or AS degree",
+    distractors: ["bachelor degree", "certificate of graduation"],
+    farsiContext: "او پس از دریافت مَدرَکِ کاردانی، تصمیم گرفت تحصیلات خودش را در مقطع کارشناسی ادامه بدهد",
+    englishContext: "After receiving an associate degree, he decided to continue his studies at the bachelor’s level",
+    audio: "28.wav"
+  },
+  {
+    word: "مُشَخَّص کَردَن",
+    correct: "to determine, to set",
+    distractors: ["to be recognized", "to know"],
+    farsiContext: "برای پیشبرد پروژه، لازم است که نقش هر عضو تیم و وظایفش از همان ابتدا مشخص شود",
+    englishContext: "For advancing the project, it is necessary that each team member’s role and responsibilities are determined from the very beginning",
+    audio: "29.wav"
+  },
+  {
+    word: "مُعَدِّل",
+    correct: "GPA",
+    distractors: ["equal", "equivalent"],
+    farsiContext: "دانشجویانی که مُعَدِّل بالای ۱۸ داشته باشند، می‌توانند از بورسیه تحصیلی دانشگاه استفاده کنند",
+    englishContext: "Students with a GPA above 18 can use the university’s scholarship opportunities",
+    audio: "30.wav"
+  },
+  {
+    word: "والِدِین",
+    correct: "parents",
+    distractors: ["siblings", "family members"],
+    farsiContext: "حضور فعالِ والِدِین در فرآیند یادگیری فرزندانشان نقش مهمی در موفقیت آنها در آینده تحصیلی شان دارد",
+    englishContext: "Active participation of parents in their children’s learning process plays a significant role in their future academic success",
+    audio: "31.wav"
+  },
+  {
+    word: "وِزارَتِ آموزِش وَ پَروَرِش",
+    correct: "Ministry of Training and Education",
+    distractors: ["Minister of Trade", "Educational Organization"],
+    farsiContext: "وِزارَتِ آموزِش وَ پَروَرِش ایران هر ساله سیاست‌های جدیدی برای بهبود کیفیت مدارس ارائه می‌دهد",
+    englishContext: "The Ministry of Training and Education of Iran introduces new policies each year to improve the quality of schools",
+    audio: "32.wav"
+  }
+];
+
+  // shuffle answers function (mix correct and distractors)
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const vocabWordElem = document.getElementById("vocab-word");
+  const answersElem = document.getElementById("answers");
+  const farsiContextElem = document.getElementById("farsi-context");
+  const englishContextElem = document.getElementById("english-context");
+  const audioPlayer = document.getElementById("audio-player");
+  const backBtn = document.getElementById("back-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const progressText = document.getElementById("progress-text");
+  const revealBtn = document.getElementById("reveal-btn");
+
+  let currentChances = 0; // track chances per word
+  let answeredCorrectly = false;
+
+  function loadWord(index) {
+    const vocab = vocabData[index];
+    currentChances = 0;
+    answeredCorrectly = false;
+
+    vocabWordElem.textContent = vocab.word;
+
+    // Prepare answer options array
+    let options = [
+      { text: vocab.correct, isCorrect: true },
+      { text: vocab.distractors[0], isCorrect: false },
+      { text: vocab.distractors[1], isCorrect: false },
+    ];
+
+    options = shuffleArray(options);
+
+    // Render answer boxes
+    answersElem.innerHTML = "";
+    const colors = ["color-blue", "color-orange", "color-purple"];
+    options.forEach((option, idx) => {
+      const div = document.createElement("div");
+      div.className = `answer-box ${colors[idx]}`;
+      div.textContent = option.text;
+      div.style.justifyContent = "center";
+      div.dataset.isCorrect = option.isCorrect;
+      div.dataset.index = idx;
+
+      // Clear any previous feedback span
+      let feedbackSpan = document.createElement("span");
+      feedbackSpan.className = "feedback";
+      div.appendChild(feedbackSpan);
+
+      div.addEventListener("click", () => {
+        if (answeredCorrectly) return; // no further clicks after correct answer
+        if (div.classList.contains("disabled")) return; // ignore clicks on disabled answers
+
+        currentChances++;
+
+        if (option.isCorrect) {
+          // Correct answer clicked
+          div.querySelector(".feedback").textContent = "✅";
+          answeredCorrectly = true;
+          disableAllExcept(div);
+        } else {
+          // Wrong answer clicked
+          div.querySelector(".feedback").textContent = "❌";
+
+          if (currentChances >= 2) {
+            // Reveal correct answer after second wrong attempt
+            showCorrectAnswer();
+            disableAllExcept(null);
+          } else {
+            // Disable only this wrong choice so user can try again
+            div.classList.add("disabled");
+          }
+        }
+      });
+
+      answersElem.appendChild(div);
+    });
+
+    farsiContextElem.textContent = vocab.farsiContext;
+    farsiContextElem.classList.remove("context-clear");
+    englishContextElem.textContent = "";
+    revealBtn.disabled = false;
+
+    // Load audio
+    audioPlayer.src = vocab.audio;
+    audioPlayer.load();
+
+    // Update navigation buttons and progress
+    progressText.textContent = `Vocabulary ${index + 1} of ${totalWords}`;
+    backBtn.disabled = index === 0;
+    nextBtn.disabled = index === totalWords - 1;
+  }
+
+  function disableAllExcept(exceptDiv) {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box !== exceptDiv) {
+        box.classList.add("disabled");
+      }
+    });
+  }
+
+  function showCorrectAnswer() {
+    const answerBoxes = answersElem.querySelectorAll(".answer-box");
+    answerBoxes.forEach(box => {
+      if (box.dataset.isCorrect === "true") {
+        box.querySelector(".feedback").textContent = "✅";
+      }
+    });
+  }
+
+  document.getElementById("reveal-btn").addEventListener("click", () => {
+    farsiContextElem.classList.add("context-clear");
+    englishContextElem.textContent = vocabData[currentIndex].englishContext;
+    document.getElementById("reveal-btn").disabled = true;
+  });
+
+  document.getElementById("back-btn").addEventListener("click", () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      loadWord(currentIndex);
+    }
+  });
+
+  document.getElementById("next-btn").addEventListener("click", () => {
+    if (currentIndex < totalWords - 1) {
+      currentIndex++;
+      loadWord(currentIndex);
+    }
+  });
+
+  // Initialize
+  loadWord(currentIndex);
+</script>
+
+</body>
+</html>
